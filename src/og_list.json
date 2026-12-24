@@ -1,0 +1,106 @@
+{
+ "/": [
+  "home",
+  "Прочистка канализации в Астане"
+ ],
+ "/uslugi/": [
+  "uslugi",
+  "Услуги"
+ ],
+ "/uslugi/ustranenie-zasorov/": [
+  "uslugi-ustranenie-zasorov",
+  "Устранение засоров"
+ ],
+ "/uslugi/prochistka-kanalizacii/": [
+  "uslugi-prochistka-kanalizacii",
+  "Прочистка канализации"
+ ],
+ "/uslugi/zasor-unitaza/": [
+  "uslugi-zasor-unitaza",
+  "Засор унитаза"
+ ],
+ "/uslugi/zasor-rakoviny/": [
+  "uslugi-zasor-rakoviny",
+  "Засор раковины и мойки"
+ ],
+ "/uslugi/zasor-vanny/": [
+  "uslugi-zasor-vanny",
+  "Засор ванны и душа"
+ ],
+ "/uslugi/prochistka-stoyaka/": [
+  "uslugi-prochistka-stoyaka",
+  "Прочистка стояка и лежака"
+ ],
+ "/uslugi/mehanicheskaya-prochistka/": [
+  "uslugi-mehanicheskaya-prochistka",
+  "Прочистка тросом"
+ ],
+ "/uslugi/gidrodinamicheskaya-promyvka/": [
+  "uslugi-gidrodinamicheskaya-promyvka",
+  "Гидродинамическая промывка"
+ ],
+ "/uslugi/videodiagnostika/": [
+  "uslugi-videodiagnostika",
+  "Видеодиагностика труб"
+ ],
+ "/uslugi/chastnyy-dom/": [
+  "uslugi-chastnyy-dom",
+  "Канализация частного дома"
+ ],
+ "/uslugi/livnevka/": [
+  "uslugi-livnevka",
+  "Ливневая канализация"
+ ],
+ "/uslugi/kafe-restorany/": [
+  "uslugi-kafe-restorany",
+  "Кафе, рестораны и жироуловители"
+ ],
+ "/kak-prochishchaem/": [
+  "kak-prochishchaem",
+  "Как прочищаем"
+ ],
+ "/rajony/": [
+  "rajony",
+  "Районы"
+ ],
+ "/rajony/esil/": [
+  "rajony-esil",
+  "Есиль"
+ ],
+ "/rajony/almatinskiy/": [
+  "rajony-almatinskiy",
+  "Алматинский"
+ ],
+ "/rajony/saryarka/": [
+  "rajony-saryarka",
+  "Сарыарка"
+ ],
+ "/rajony/baikonur/": [
+  "rajony-baikonur",
+  "Байконур"
+ ],
+ "/rajony/nura/": [
+  "rajony-nura",
+  "Нура"
+ ],
+ "/rajony/kosshy/": [
+  "rajony-kosshy",
+  "Косшы"
+ ],
+ "/voprosy/": [
+  "voprosy",
+  "Вопросы"
+ ],
+ "/kontakty/": [
+  "kontakty",
+  "Контакты"
+ ],
+ "/politika/": [
+  "politika",
+  "Политика конфиденциальности"
+ ],
+ "/prilozhenie/": [
+  "prilozhenie",
+  "Приложение"
+ ]
+}

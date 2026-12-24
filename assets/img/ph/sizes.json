@@ -1,0 +1,182 @@
+{
+ "hero": {
+  "w": [
+   640,
+   1000,
+   1500
+  ],
+  "size": [
+   1500,
+   1000
+  ],
+  "placeholder": true
+ },
+ "avtomobil": {
+  "w": [
+   640,
+   1000,
+   1500
+  ],
+  "size": [
+   1500,
+   1000
+  ],
+  "placeholder": true
+ },
+ "oborudovanie": {
+  "w": [
+   400,
+   700,
+   1000
+  ],
+  "size": [
+   1000,
+   1500
+  ],
+  "placeholder": true
+ },
+ "zasor-rakovina": {
+  "w": [
+   400,
+   700,
+   1000
+  ],
+  "size": [
+   1000,
+   1000
+  ],
+  "placeholder": true
+ },
+ "zasor-unitaz": {
+  "w": [
+   400,
+   700,
+   1000
+  ],
+  "size": [
+   1000,
+   1000
+  ],
+  "placeholder": true
+ },
+ "zasor-vanna": {
+  "w": [
+   400,
+   700,
+   1000
+  ],
+  "size": [
+   1000,
+   1000
+  ],
+  "placeholder": true
+ },
+ "stoyak": {
+  "w": [
+   400,
+   700,
+   1000
+  ],
+  "size": [
+   1000,
+   1000
+  ],
+  "placeholder": true
+ },
+ "gidroprommyvka": {
+  "w": [
+   400,
+   700,
+   1000
+  ],
+  "size": [
+   1000,
+   1000
+  ],
+  "placeholder": true
+ },
+ "trosovaya-mashina": {
+  "w": [
+   400,
+   700,
+   1000
+  ],
+  "size": [
+   1000,
+   1000
+  ],
+  "placeholder": true
+ },
+ "videodiagnostika": {
+  "w": [
+   400,
+   700,
+   1000
+  ],
+  "size": [
+   1000,
+   1000
+  ],
+  "placeholder": true
+ },
+ "chastnyy-dom": {
+  "w": [
+   400,
+   700,
+   1000
+  ],
+  "size": [
+   1000,
+   1000
+  ],
+  "placeholder": true
+ },
+ "livnevka": {
+  "w": [
+   400,
+   700,
+   1000
+  ],
+  "size": [
+   1000,
+   1000
+  ],
+  "placeholder": true
+ },
+ "kafe-zhirouloviteli": {
+  "w": [
+   400,
+   700,
+   1000
+  ],
+  "size": [
+   1000,
+   1000
+  ],
+  "placeholder": true
+ },
+ "truba-do": {
+  "w": [
+   400,
+   700,
+   1000
+  ],
+  "size": [
+   1000,
+   1000
+  ],
+  "placeholder": true
+ },
+ "truba-posle": {
+  "w": [
+   400,
+   700,
+   1000
+  ],
+  "size": [
+   1000,
+   1000
+  ],
+  "placeholder": true
+ }
+}
