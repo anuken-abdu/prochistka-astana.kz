@@ -11,7 +11,7 @@
   function setNav(o) { body.classList.toggle("nav-open", o); if (burger) burger.setAttribute("aria-expanded", o ? "true" : "false"); }
   if (burger) burger.addEventListener("click", function () { setNav(!body.classList.contains("nav-open")); });
   $$(".nav a").forEach(function (a) { a.addEventListener("click", function () { setNav(false); }); });
-  window.addEventListener("resize", function () { if (window.innerWidth > 900) setNav(false); });
+  window.addEventListener("resize", function () { if (window.innerWidth > 1080) setNav(false); });
 
   /* ---------- конверсии ---------- */
   var ADS = CFG.ads || [], last = {};
@@ -225,5 +225,19 @@
     if (!r || !box) return;
     var set = function () { box.style.setProperty("--p", r.value + "%"); };
     r.addEventListener("input", set); set();
+  });
+})();
+
+/* ---------- схема дома: выбор места засора ---------- */
+(function () {
+  Array.prototype.slice.call(document.querySelectorAll("[data-fd]")).forEach(function (f) {
+    var all = function (q) { return Array.prototype.slice.call(f.querySelectorAll(q)); };
+    function pick(s) {
+      all(".hs").forEach(function (g) { g.classList.toggle("on", g.getAttribute("data-s") === s); });
+      all(".fd-c a").forEach(function (a) { if (a.getAttribute("data-s") === s) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+      all(".fd-p").forEach(function (p) { p.hidden = p.getAttribute("data-p") !== s; });
+    }
+    all(".hs").forEach(function (g) { g.addEventListener("click", function () { pick(g.getAttribute("data-s")); }); });
+    all(".fd-c a").forEach(function (a) { a.addEventListener("click", function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); pick(a.getAttribute("data-s")); }); });
   });
 })();

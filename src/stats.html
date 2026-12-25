@@ -2,25 +2,25 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Статистика — Прочистка Астана</title><meta name="robots" content="noindex,nofollow">
-<link rel="icon" href="/favicon.ico" sizes="48x48"><meta name="theme-color" content="#0d1830">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><meta name="theme-color" content="#0b3b33">
 <style>
-@font-face{font-family:Oswald;src:url(/assets/fonts/oswald-cyrillic-600-normal.woff2) format("woff2");font-weight:600;unicode-range:U+0400-045F}
-@font-face{font-family:Oswald;src:url(/assets/fonts/oswald-latin-600-normal.woff2) format("woff2");font-weight:600;unicode-range:U+0000-00FF}
-@font-face{font-family:Golos;src:url(/assets/fonts/golos-text-cyrillic-400-normal.woff2) format("woff2");font-weight:400;unicode-range:U+0400-045F}
-@font-face{font-family:Golos;src:url(/assets/fonts/golos-text-latin-400-normal.woff2) format("woff2");font-weight:400;unicode-range:U+0000-00FF}
-@font-face{font-family:Golos;src:url(/assets/fonts/golos-text-cyrillic-600-normal.woff2) format("woff2");font-weight:600;unicode-range:U+0400-045F}
-@font-face{font-family:Golos;src:url(/assets/fonts/golos-text-latin-600-normal.woff2) format("woff2");font-weight:600;unicode-range:U+0000-00FF}
-:root{--ink:#0d1830;--y:#ff6b1a;--mut:#6b6b66;--ln:#e4e3de;--bg:#f6f6f3}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Golos,system-ui,sans-serif}
-h1,h2{font-family:Oswald,Impact,sans-serif;font-weight:600;text-transform:uppercase;margin:0;letter-spacing:.01em}
+@font-face{font-family:Xc;src:url(/assets/fonts/sofia-xc-cyrillic-800-normal.woff2) format("woff2");font-weight:800;unicode-range:U+0400-045F}
+@font-face{font-family:Xc;src:url(/assets/fonts/sofia-xc-latin-800-normal.woff2) format("woff2");font-weight:800;unicode-range:U+0000-00FF}
+@font-face{font-family:Sf;src:url(/assets/fonts/sofia-sans-cyrillic-400-normal.woff2) format("woff2");font-weight:400;unicode-range:U+0400-045F}
+@font-face{font-family:Sf;src:url(/assets/fonts/sofia-sans-latin-400-normal.woff2) format("woff2");font-weight:400;unicode-range:U+0000-00FF}
+@font-face{font-family:Sf;src:url(/assets/fonts/sofia-sans-cyrillic-600-normal.woff2) format("woff2");font-weight:600;unicode-range:U+0400-045F}
+@font-face{font-family:Sf;src:url(/assets/fonts/sofia-sans-latin-600-normal.woff2) format("woff2");font-weight:600;unicode-range:U+0000-00FF}
+:root{--ink:#0b3b33;--y:#ffd029;--mut:#6b6b66;--ln:#e4e3de;--bg:#e9f3ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Sf,system-ui,sans-serif}
+h1,h2{font-family:Xc,Impact,sans-serif;font-weight:800;margin:0}
 .hd{background:var(--ink);color:#fff}.hd-in{max-width:1200px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .hd img{width:40px;height:40px}.hd h1{font-size:22px}.hd h1 i{font-style:normal;background:var(--y);color:var(--ink);padding:2px 7px;border-radius:4px;margin-left:6px}
 .hd small{color:#bdbdb7;margin-left:auto}.hd button{background:none;border:1px solid #555;color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}
 .w{max-width:1200px;margin:0 auto;padding:20px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tabs button{border:1px solid var(--ink);background:#fff;border-radius:999px;padding:8px 16px;font:600 14px Golos,sans-serif;cursor:pointer}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tabs button{border:1px solid var(--ink);background:#fff;border-radius:999px;padding:8px 16px;font:600 14px Sf,sans-serif;cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--y)}
 .kpi{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:18px}
-.k{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:14px 16px}.k b{display:block;font:600 34px/1.1 Oswald,sans-serif}.k span{color:var(--mut);font-size:14px}
+.k{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:14px 16px}.k b{display:block;font:800 42px/1 Xc,sans-serif}.k span{color:var(--mut);font-size:14px}
 .k.y{background:var(--y);border-color:var(--y)}.k.y span{color:#3a3500}
 .card{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:18px;margin-bottom:18px}
 .card h2{font-size:20px;margin-bottom:12px}
@@ -36,14 +36,14 @@ h1,h2{font-family:Oswald,Impact,sans-serif;font-weight:600;text-transform:upperc
 .login{max-width:380px;margin:12vh auto;background:#fff;border:1px solid var(--ln);border-radius:18px;padding:28px}
 .login h1{font-size:26px;margin-bottom:6px}.login p{color:var(--mut);margin:0 0 16px}
 .login input{width:100%;height:50px;border:1px solid #c9c8c2;border-radius:10px;padding:0 14px;font:inherit;font-size:16px}
-.login button{width:100%;height:50px;margin-top:12px;border:0;border-radius:10px;background:var(--ink);color:var(--y);font:600 16px Golos,sans-serif;cursor:pointer}
+.login button{width:100%;height:50px;margin-top:12px;border:0;border-radius:10px;background:var(--ink);color:var(--y);font:600 16px Sf,sans-serif;cursor:pointer}
 .err{color:#c0262d;margin-top:10px;min-height:1.5em}.empty{color:var(--mut)}
 @media(max-width:900px){.kpi{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr}.g2 .card{margin-bottom:18px}.g2+.g2{margin-top:0}}
 @media(max-width:480px){.kpi{grid-template-columns:repeat(2,1fr)}.k b{font-size:28px}.hd small{width:100%;margin:0}}
 
-.rd-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}.rd-h b{font:600 15px Golos,sans-serif;color:var(--mut)}.rd-h b i{font-style:normal;color:var(--ink);font-size:20px;margin-left:4px}
+.rd-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}.rd-h b{font:600 15px Sf,sans-serif;color:var(--mut)}.rd-h b i{font-style:normal;color:var(--ink);font-size:20px;margin-left:4px}
 .map{width:100%;max-width:1000px;height:auto;display:block;margin:6px auto 0}.map .kz{fill:#f2f2ee;stroke:#c9c8c2;stroke-width:1.5;stroke-linejoin:round}
-.map .cd{fill:#c9c8c2}.map text{font:500 15px Golos,sans-serif;fill:#8a8a84}
+.map .cd{fill:#c9c8c2}.map text{font:500 15px Sf,sans-serif;fill:#8a8a84}
 .map .pv{fill:var(--ink)}.map .ld{fill:var(--y);stroke:var(--ink);stroke-width:2}
 .map .ping{fill:none;stroke:var(--ink);stroke-width:3;transform-box:fill-box;transform-origin:center;animation:ping 1.6s ease-out 3}
 .map .ping.ld2{stroke:var(--y);stroke-width:4}
@@ -156,7 +156,7 @@ h1,h2{font-family:Oswald,Impact,sans-serif;font-weight:600;text-transform:upperc
   if (/tgWebAppData/.test(location.hash) || /tgWebAppData/.test(location.search)) {
     document.documentElement.classList.add("tgapp");
     var sc = document.createElement("script"); sc.src = "https://telegram.org/js/telegram-web-app.js";
-    sc.onload = function () { try { var w = window.Telegram.WebApp; TGI = w.initData || ""; w.ready(); w.expand(); if (w.setHeaderColor) w.setHeaderColor("#0d1830"); } catch (e) {} start(); };
+    sc.onload = function () { try { var w = window.Telegram.WebApp; TGI = w.initData || ""; w.ready(); w.expand(); if (w.setHeaderColor) w.setHeaderColor("#0b3b33"); } catch (e) {} start(); };
     sc.onerror = start; document.head.appendChild(sc);
   } else start();
   clearInterval(T); T = setInterval(function () { if (KEY && !document.hidden) load(); }, 60000);

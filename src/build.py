@@ -2,6 +2,7 @@
 """Генератор сайта прочистки канализации: python3 src/build.py → dist/"""
 import html, json, pathlib, shutil, datetime, hashlib, urllib.parse
 from data import *
+import art
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
@@ -29,10 +30,13 @@ def ic(n, cls="i"):
     if n == "wa": return f'<svg class="{cls} i-wa" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="{WA_PATH}"/></svg>'
     return f'<svg class="{cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{P[n]}</g></svg>'
 
+def real(name):
+    return bool(PHOTOS.get(name)) and not PHOTOS[name].get("placeholder")
+
 def photo(name, alt, sizes="(min-width: 1100px) 33vw, 92vw", cls="", eager=False):
     """Фото из assets/img/ph/{name}-{w}.webp; размеры — из sizes.json (делает src/photos.py)."""
     info = PHOTOS.get(name)
-    if not info: return f'<span class="ph-miss {cls}" role="img" aria-label="{E(alt)}"></span>'
+    if not info: return ""
     ws, (w0, h0) = info["w"], info["size"]
     src = ", ".join(f"/assets/img/ph/{name}-{w}.webp?v={VER} {w}w" for w in ws)
     mid = ws[min(1, len(ws) - 1)]
@@ -40,7 +44,7 @@ def photo(name, alt, sizes="(min-width: 1100px) 33vw, 92vw", cls="", eager=False
     return f'<img class="{cls}" src="/assets/img/ph/{name}-{mid}.webp?v={VER}" srcset="{src}" sizes="{sizes}" width="{w0}" height="{h0}" alt="{E(alt)}" {load}>'
 
 def logo():
-    return f'<a class="logo" href="/" aria-label="{BRAND} — на главную"><span class="logo-m" aria-hidden="true"></span><span class="logo-t"><b>Прочистка</b><i>Астана</i></span></a>'
+    return f'<a class="logo" href="/" aria-label="{BRAND} — на главную"><svg class="logo-m" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="7"/><path fill="var(--y)" d="M9.6 28Q16.800 24 24 28T38.400 28A15 15 0 0 1 9.600 28Z"/></svg><span class="logo-t">Прочистка Астана</span></a>'
 
 NAV = [("/uslugi/", "Услуги"), ("/kak-prochishchaem/", "Как прочищаем"), ("/rajony/", "Районы"), ("/voprosy/", "Вопросы"), ("/kontakty/", "Контакты")]
 
@@ -115,14 +119,14 @@ def page(url, title, desc, body, cur="", ld=(), crumbs=None, og=None, og_title=N
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}">
 <link rel="canonical" href="{full}"><meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="theme-color" content="#f3f1ea"><meta name="geo.region" content="{GEO_REGION}"><meta name="geo.placename" content="{CITY}">
+<meta name="theme-color" content="#0b3b33"><meta name="geo.region" content="{GEO_REGION}"><meta name="geo.placename" content="{CITY}">
 <meta property="og:type" content="website"><meta property="og:locale" content="ru_KZ"><meta property="og:site_name" content="{BRAND}">
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{full}">
 <meta property="og:image" content="{SITE}/assets/img/og/{og}.jpg?v={VER}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="{BRAND}"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="preload" href="/assets/fonts/unbounded-cyrillic-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/onest-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/sofia-xc-cyrillic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/sofia-sans-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/styles.css?v={VER}">
 {"".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in lds)}
 </head><body>
@@ -144,12 +148,21 @@ def sec(title, inner, sub="", cls="", link=None, hid=""):
     return f'''<section class="sec {cls}"{f' id="{hid}"' if hid else ""}><div class="wrap"><div class="sec-h"><h2>{title}</h2>{f"<p>{sub}</p>" if sub else ""}{lk}</div>{inner}</div></section>'''
 
 def spots():
-    li = "".join(f'<li><a href="/uslugi/{slug}/">{photo(ph, f"{t}: прочистка засора {CITY_IN}", "(min-width: 1100px) 25vw, (min-width: 640px) 45vw, 92vw", "sp-img")}<span class="sp-t">{t}{ic("arrow")}</span></a></li>' for slug, t, ph in SPOTS)
-    li += f'<li class="sp-more"><a href="/uslugi/"><span class="sp-big">Другое</span><span class="sp-t">Все услуги{ic("arrow")}</span></a></li>'
+    """Фото-карточки мест засора. Появляются сами, когда загружены все фото; до этого — список услуг."""
+    if not all(real(p) for _, _, p in SPOTS): return svc_list()
+    li = "".join(f'<li><a href="/uslugi/{slug}/">{photo(ph, f"{t}: прочистка засора {CITY_IN}", "(min-width: 1100px) 25vw, 46vw", "sp-img")}<span class="sp-t">{t}</span></a></li>' for slug, t, ph in SPOTS)
+    li += '<li class="sp-more"><a href="/uslugi/"><span class="sp-big">Все услуги</span></a></li>'
     return f'<ul class="spots">{li}</ul>'
 
+def finder():
+    """Схема дома на первом экране: нажмите место засора."""
+    first = "zasor-rakoviny"
+    chips = "".join(f'<a href="/uslugi/{slug}/" data-s="{slug}"{" aria-current=true" if slug == first else ""}>{t}</a>' for slug, t, _ in SPOTS)
+    pan = "".join(f'<div class="fd-p" data-p="{slug}"{"" if slug == first else " hidden"}><p>{SPOT_TEXT[slug]}</p><a class="lnk" href="/uslugi/{slug}/">{t if slug == "kafe-restorany" else SVC[slug]["short"]}{ic("arrow")}</a></div>' for slug, t, _ in SPOTS)
+    return f'''<div class="fd" data-fd><div class="fd-c" role="group" aria-label="Где засор">{chips}</div><div class="fd-w"><div class="fd-s">{art.house(first)}</div><div class="fd-b" aria-live="polite">{pan}</div></div></div>'''
+
 def svc_list(exclude=None):
-    li = "".join(f'<li><a href="/uslugi/{s["slug"]}/"><b>{s["short"]}</b><span>{s["text"]}</span>{ic("arrow", "i sl-a")}</a></li>' for s in SERVICES if s["slug"] != exclude)
+    li = "".join(f'<li><a href="/uslugi/{s["slug"]}/"><b>{s["short"]}</b><span>{s["text"]}</span></a></li>' for s in SERVICES if s["slug"] != exclude)
     return f'<ul class="sl">{li}</ul>'
 
 def signs():
@@ -157,13 +170,17 @@ def signs():
 
 def methods(full=False):
     ph = {"mehanicheskaya-prochistka": "trosovaya-mashina", "gidrodinamicheskaya-promyvka": "gidroprommyvka", "videodiagnostika": "videodiagnostika"}
-    li = "".join(f'''<li><a href="/uslugi/{m["slug"]}/">{photo(ph[m["slug"]], m["full"], "(min-width: 1100px) 30vw, 92vw", "mt-img")}<span class="mt-n">{m["name"]}</span><b class="mt-t">{m["full"]}</b>
+    allp = all(real(ph[m["slug"]]) for m in METHODS)
+    li = "".join(f'''<li><a href="/uslugi/{m["slug"]}/">{photo(ph[m["slug"]], m["full"], "(min-width: 1100px) 30vw, 92vw", "mt-img") if allp else art.method(m["slug"])}<b class="mt-t">{m["name"]}</b><span class="mt-n">{m["full"]}</span>
 <span class="mt-r"><em>Когда</em>{m["when"]}</span><span class="mt-r"><em>Как</em>{m["how"]}</span><span class="mt-l">Подробнее{ic("arrow")}</span></a></li>''' for m in METHODS)
     return f'<ul class="mt mt-{len(METHODS)}">{li}</ul>'
 
 def before_after():
-    return f'''<div class="ba" data-ba><div class="ba-in">{photo("truba-posle", "Канализационная труба после прочистки: чистые стенки", "(min-width: 1100px) 900px, 94vw", "ba-img")}
-<div class="ba-top">{photo("truba-do", "Канализационная труба до прочистки: жир и отложения", "(min-width: 1100px) 900px, 94vw", "ba-img")}</div>
+    ok = real("truba-do") and real("truba-posle")
+    after = photo("truba-posle", "Канализационная труба после прочистки: чистые стенки", "(min-width: 1100px) 60vw, 94vw", "ba-img") if ok else art.ring(False)
+    before = photo("truba-do", "Канализационная труба до прочистки: жир и отложения", "(min-width: 1100px) 60vw, 94vw", "ba-img") if ok else art.ring(True)
+    return f'''<div class="ba" data-ba><div class="ba-in">{after}
+<div class="ba-top">{before}</div>
 <span class="ba-lb ba-l">До</span><span class="ba-lb ba-r">После</span>
 <input class="ba-rng" type="range" min="0" max="100" value="50" aria-label="Сравнить трубу до и после прочистки"><span class="ba-h" aria-hidden="true">{ic("drag")}</span></div></div>'''
 
@@ -180,8 +197,8 @@ def ck(items):
     return '<ul class="ck">' + "".join(f'<li>{x}</li>' for x in items) + "</ul>"
 
 def areas():
-    d = "".join(f'<li><a href="/rajony/{x["slug"]}/"><b>{x["short"]}</b><span>{x["name"][0].upper() + x["name"][1:]}</span>{ic("arrow")}</a></li>' for x in DISTRICTS)
-    d += f'<li><a href="/rajony/{KOSSHY["slug"]}/"><b>Косшы</b><span>Город рядом с Астаной</span>{ic("arrow")}</a></li>'
+    d = "".join(f'<li><a href="/rajony/{x["slug"]}/"><b>{x["short"]}</b><span>{x["name"][0].upper() + x["name"][1:]}</span></a></li>' for x in DISTRICTS)
+    d += f'<li><a href="/rajony/{KOSSHY["slug"]}/"><b>Косшы</b><span>Город рядом с Астаной</span></a></li>'
     return f'<ul class="ar">{d}</ul><p class="ar-s">Также выезжаем в {", ".join(SUBURBS[1:])} и другие посёлки рядом с Астаной.</p>'
 
 def biz():
@@ -193,25 +210,36 @@ def biz():
 def band(title="Засор не ждёт", sub="Позвоните или пришлите фото в WhatsApp: подскажем, что делать, и назовём стоимость до выезда."):
     return f'''<section class="band"><div class="wrap band-in"><div><h2>{title}</h2><p>{sub}</p></div><div class="band-c"><a class="band-tel" href="tel:{TEL}" data-ev="call">{PHONE_LOCAL}</a><a class="btn btn-w" href="{WA_URL()}" target="_blank" rel="noopener" data-ev="wa">{ic("wa")}<span>Прислать фото в WhatsApp</span></a></div></div></section>'''
 
+DRAW = {"zasor-rakovina": "zasor-rakoviny", "zasor-unitaz": "zasor-unitaza", "zasor-vanna": "zasor-vanny", "stoyak": "prochistka-stoyaka", "chastnyy-dom": "chastnyy-dom",
+        "livnevka": "livnevka", "kafe-zhirouloviteli": "kafe-restorany", "hero": None}
+METH = {"trosovaya-mashina": "mehanicheskaya-prochistka", "gidroprommyvka": "gidrodinamicheskaya-promyvka", "videodiagnostika": "videodiagnostika"}
+
 def ph(h1, lead, img=None, alt=""):
-    pic = f'<div class="ph-pic">{photo(img, alt or h1, "(min-width: 1100px) 40vw, 92vw", "", True)}</div>' if img else ""
-    return f'''<section class="ph{" ph-i" if img else ""}"><div class="wrap ph-in"><div class="ph-t"><!--CRUMBS--><h1>{h1}</h1><p class="lead">{lead}</p>{cta()}</div>{pic}</div></section>'''
+    pic = ""
+    if img == "avtomobil" and not real(img): img = None
+    if img and real(img): pic = f'<div class="ph-pic{" ph-v" if img == "oborudovanie" else ""}">{photo(img, alt or h1, "(min-width: 1100px) 44vw, 92vw", "", True)}</div>'
+    elif img in DRAW: pic = f'<div class="ph-pic ph-dr">{art.house(DRAW[img], E(alt or h1))}</div>'
+    elif img in METH: pic = f'<div class="ph-pic ph-dr ph-m">{art.method(METH[img])}</div>'
+    elif img: pic = f'<div class="ph-pic ph-dr ph-m">{"".join(art.method(m["slug"]) for m in METHODS)}</div>'
+    return f'''<section class="ph{" ph-i" if pic else ""}"><div class="wrap ph-in"><div class="ph-t"><!--CRUMBS--><h1>{h1}</h1><p class="lead">{lead}</p>{cta()}</div>{pic}</div></section>'''
 
 # ---------- страницы ----------
 def build_home():
+    wide = f'<section class="wide">{photo("hero", f"Прочистка канализации {CITY_IN}: шланг уходит в колодец во дворе жилого комплекса", "100vw")}</section>' if real("hero") else ""
     body = f"""<section class="hero"><div class="wrap hero-in">
-<div class="hero-t"><h1><span class="h-s">Прочистка канализации</span> <span class="h-b">{CITY_IN}</span></h1>
+<div class="hero-t"><h1>Прочистка канализации {CITY_IN}</h1>
 <p class="hero-s">Пробиваем засоры в раковинах, ваннах, унитазах и стояках, прочищаем канализацию частных домов, ливнёвку и жироуловители кафе.{" Круглосуточно." if WORK_24 else ""}</p>
 {cta("cta-l")}
 <p class="hero-n">Пришлите фото или видео засора в WhatsApp, назовём стоимость до выезда.</p></div>
-<div class="hero-pic"><div class="hero-pipe">{photo("hero", f"Прочистка канализации {CITY_IN}: шланг уходит в колодец во дворе жилого комплекса", "(min-width: 1100px) 48vw, 94vw", "", True)}</div></div>
+<div class="hero-pic"><h2 class="fd-h">Где засор? Нажмите на схеме</h2>{finder()}</div>
 </div></section>
-{sec("Что засорилось?", spots(), "Выберите, где не уходит вода, и посмотрите, как мы это прочищаем.")}
-{sec("Признаки засора", signs(), "Чем раньше вызвать мастера, тем проще и дешевле прочистка.", "sec-d")}
-{sec("Как прочищаем", methods(), "Способ подбираем под причину засора, а не наугад.", link=("Подробнее о способах", "/kak-prochishchaem/"))}
+{sec("Признаки засора", signs(), "Чем раньше вызвать мастера, тем проще и дешевле прочистка.")}
+{sec("Как прочищаем", methods(), "Способ подбираем под причину засора, а не наугад.", cls="sec-l", link=("Подробнее о способах", "/kak-prochishchaem/"))}
 {sec("До и после", before_after(), "Сдвиньте ползунок: так выглядит труба до промывки и после." if HAS_HYDRO else "Сдвиньте ползунок: так выглядит труба до прочистки и после.", "sec-ba")}
-{sec("Как работаем", steps(), "От звонка до свободного слива.")}
-{sec("Для бизнеса", biz(), "ОСИ, КСК, кафе, рестораны и коммерческие объекты.", "sec-l")}
+{sec("Что прочищаем", spots(), "Квартиры, частные дома, жилые комплексы и заведения.")}
+{wide}
+{sec("Как работаем", steps(), "От звонка до свободного слива.", "sec-d")}
+{sec("Для бизнеса", biz(), "ОСИ, КСК, кафе, рестораны и коммерческие объекты.")}
 {sec("Районы", areas(), f"Выезжаем во все районы {CITY_GEN} и в посёлки рядом.")}
 {sec("Что сказать при звонке", call_info(), "Так быстрее поймём, что случилось, и точнее назовём стоимость.")}
 {sec("Вопросы", faq_html(FAQ[:6]), "", link=("Все вопросы", "/voprosy/"))}
@@ -228,7 +256,7 @@ def build_services():
         url = f'/uslugi/{s["slug"]}/'
         fq = s["faq"] + FAQ[1:2] + FAQ[5:6]
         body = f"""{ph(s["name"], s["text"], s["photo"], s["name"])}
-{sec("Что делаем", ck(s["points"]))}{sec("Признаки засора", signs(), "", "sec-d")}{sec("Как работаем", steps())}
+{sec("Что делаем", ck(s["points"]))}{sec("Признаки засора", signs(), "", "sec-l")}{sec("Как работаем", steps())}
 {sec("Что сказать при звонке", call_info())}{sec("Вопросы", faq_html(fq))}{sec("Другие услуги", svc_list(exclude=s["slug"]))}{band()}"""
         write(url, page(url, f'{s["name"]} — {BRAND}', f'{s["text"]} Тел. {PHONE_LOCAL}.', body, "/uslugi/",
                         [ld_svc(s["name"], s["text"], url), ld_faq(fq)], crumbs=[("/uslugi/", "Услуги"), (url, s["short"])], og_title=s["short"]))
@@ -263,7 +291,7 @@ def build_misc():
 <div><dt>WhatsApp</dt><dd><a href="{WA_URL()}" target="_blank" rel="noopener" data-ev="wa">{PHONE_LOCAL}</a></dd></div>
 {f'<div><dt>Instagram</dt><dd><a href="{INSTAGRAM}" target="_blank" rel="noopener">{INSTAGRAM_NICK}</a></dd></div>' if INSTAGRAM else ""}
 {f'<div><dt>Режим работы</dt><dd>{HOURS}</dd></div>' if HOURS else ""}<div><dt>Где работаем</dt><dd>Все районы {CITY_GEN}, {", ".join(SUBURBS)}</dd></div></dl>"""
-    body = f"""{ph("Контакты", "Звоните или пишите в WhatsApp. Можно сразу прислать фото или видео засора.")}
+    body = f"""{ph("Контакты", "Звоните или пишите в WhatsApp. Можно сразу прислать фото или видео засора.", "avtomobil", "Служебный автомобиль с оборудованием для прочистки канализации")}
 {sec("Связь", ct)}{sec("Что сказать при звонке", call_info())}{band()}"""
     write("/kontakty/", page("/kontakty/", f"Контакты: прочистка канализации {CITY_IN} — {PHONE_LOCAL}", f"Прочистка канализации {CITY_IN}: {PHONE_LOCAL}, WhatsApp. Все районы города и посёлки рядом.", body, "/kontakty/", crumbs=[("/kontakty/", "Контакты")], og_title="Контакты"))
     S = [("Какие данные мы получаем", "Сайт не собирает персональные данные через формы. Если вы звоните или пишете в WhatsApp, мы видим номер телефона и сообщения, которые вы отправляете, в том числе фото и видео."),
@@ -325,7 +353,7 @@ def build_meta():
         "id": "/", "name": f"{BRAND} — прочистка канализации", "short_name": BRAND, "lang": "ru",
         "description": f"Прочистка канализации {CITY_IN}: звонок мастеру, WhatsApp для фото засора, онлайн-помощник.",
         "start_url": "/?source=app", "scope": "/", "display": "standalone", "orientation": "portrait",
-        "background_color": "#f3f1ea", "theme_color": "#f3f1ea", "categories": ["business", "utilities"],
+        "background_color": "#0b3b33", "theme_color": "#0b3b33", "categories": ["business", "utilities"],
         "icons": [{"src": f"/icon-192.png?v={VER}", "sizes": "192x192", "type": "image/png", "purpose": "any"},
                   {"src": f"/icon-512.png?v={VER}", "sizes": "512x512", "type": "image/png", "purpose": "any"},
                   {"src": f"/icon-maskable-512.png?v={VER}", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
