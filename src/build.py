@@ -44,7 +44,7 @@ def photo(name, alt, sizes="(min-width: 1100px) 33vw, 92vw", cls="", eager=False
     return f'<img class="{cls}" src="/assets/img/ph/{name}-{mid}.webp?v={VER}" srcset="{src}" sizes="{sizes}" width="{w0}" height="{h0}" alt="{E(alt)}" {load}>'
 
 def logo():
-    return f'<a class="logo" href="/" aria-label="{BRAND} — на главную"><svg class="logo-m" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="7"/><path fill="var(--y)" d="M9.6 28Q16.800 24 24 28T38.400 28A15 15 0 0 1 9.600 28Z"/></svg><span class="logo-t">Прочистка Астана</span></a>'
+    return f'<a class="logo" href="/" aria-label="{BRAND} — на главную"><img src="/assets/img/logo.webp?v={VER}" width="746" height="180" alt="{BRAND}"></a>'
 
 NAV = [("/uslugi/", "Услуги"), ("/kak-prochishchaem/", "Как прочищаем"), ("/rajony/", "Районы"), ("/voprosy/", "Вопросы"), ("/kontakty/", "Контакты")]
 
@@ -149,8 +149,10 @@ def sec(title, inner, sub="", cls="", link=None, hid=""):
 
 def spots():
     """Фото-карточки мест засора. Появляются сами, когда загружены все фото; до этого — список услуг."""
-    if not all(real(p) for _, _, p in SPOTS): return svc_list()
-    li = "".join(f'<li><a href="/uslugi/{slug}/">{photo(ph, f"{t}: прочистка засора {CITY_IN}", "(min-width: 1100px) 25vw, 46vw", "sp-img")}<span class="sp-t">{t}</span></a></li>' for slug, t, ph in SPOTS)
+    have = [x for x in SPOTS if real(x[2])]
+    if len(have) < 6: return svc_list()
+    li = "".join(f'<li><a href="/uslugi/{slug}/">{photo(ph, f"{t}: прочистка засора {CITY_IN}", "(min-width: 1100px) 25vw, 46vw", "sp-img")}<span class="sp-t">{t}</span></a></li>' for slug, t, ph in have)
+    if len(have) == 6: return f'<ul class="spots spots-3">{li}</ul>'   # фото ливнёвки ещё нет: ровная сетка 3 на 2
     li += '<li class="sp-more"><a href="/uslugi/"><span class="sp-big">Все услуги</span></a></li>'
     return f'<ul class="spots">{li}</ul>'
 
@@ -168,12 +170,19 @@ def svc_list(exclude=None):
 def signs():
     return '<ul class="signs">' + "".join(f'<li><b>{t}</b><p>{d}</p></li>' for t, d in SIGNS) + "</ul>"
 
-def methods(full=False):
+def methods(draw=False):
     ph = {"mehanicheskaya-prochistka": "trosovaya-mashina", "gidrodinamicheskaya-promyvka": "gidroprommyvka", "videodiagnostika": "videodiagnostika"}
-    allp = all(real(ph[m["slug"]]) for m in METHODS)
+    if not real("gidroprommyvka"): ph["gidrodinamicheskaya-promyvka"] = "avtomobil"   # пока нет своего фото — машина с барабанами и насосом
+    allp = not draw and all(real(ph[m["slug"]]) for m in METHODS)
     li = "".join(f'''<li><a href="/uslugi/{m["slug"]}/">{photo(ph[m["slug"]], m["full"], "(min-width: 1100px) 30vw, 92vw", "mt-img") if allp else art.method(m["slug"])}<b class="mt-t">{m["name"]}</b><span class="mt-n">{m["full"]}</span>
 <span class="mt-r"><em>Когда</em>{m["when"]}</span><span class="mt-r"><em>Как</em>{m["how"]}</span><span class="mt-l">Подробнее{ic("arrow")}</span></a></li>''' for m in METHODS)
     return f'<ul class="mt mt-{len(METHODS)}">{li}</ul>'
+
+def what_we_do(s):
+    """Что делаем: пункты и фото рядом. 3D-схема при этом остаётся на первом экране страницы."""
+    img = s["photo"] if real(s["photo"]) else "avtomobil" if s["photo"] == "gidroprommyvka" else ""
+    if not real(img): return ck(s["points"])
+    return f'<div class="two">{ck(s["points"])}<div class="two-p">{photo(img, s["name"], "(min-width: 1081px) 46vw, 94vw")}</div></div>'
 
 def before_after():
     ok = real("truba-do") and real("truba-posle")
@@ -217,7 +226,7 @@ METH = {"trosovaya-mashina": "mehanicheskaya-prochistka", "gidroprommyvka": "gid
 def ph(h1, lead, img=None, alt=""):
     pic = ""
     if img == "avtomobil" and not real(img): img = None
-    if img and real(img): pic = f'<div class="ph-pic{" ph-v" if img == "oborudovanie" else ""}">{photo(img, alt or h1, "(min-width: 1100px) 44vw, 92vw", "", True)}</div>'
+    if img in ("avtomobil", "oborudovanie") and real(img): pic = f'<div class="ph-pic{" ph-v" if img == "oborudovanie" else ""}">{photo(img, alt or h1, "(min-width: 1100px) 44vw, 92vw", "", True)}</div>'
     elif img in DRAW: pic = f'<div class="ph-pic ph-dr">{art.house(DRAW[img], E(alt or h1), VER, "(min-width: 1081px) 45vw, 94vw")}</div>'
     elif img in METH: pic = f'<div class="ph-pic ph-dr ph-m">{art.method(METH[img])}</div>'
     elif img: pic = f'<div class="ph-pic ph-dr ph-m">{"".join(art.method(m["slug"]) for m in METHODS)}</div>'
@@ -236,7 +245,7 @@ def build_home():
 {sec("Признаки засора", signs(), "Чем раньше вызвать мастера, тем проще и дешевле прочистка.")}
 {sec("Как прочищаем", methods(), "Способ подбираем под причину засора, а не наугад.", cls="sec-l", link=("Подробнее о способах", "/kak-prochishchaem/"))}
 {sec("До и после", before_after(), "Сдвиньте ползунок: так выглядит труба до промывки и после." if HAS_HYDRO else "Сдвиньте ползунок: так выглядит труба до прочистки и после.", "sec-ba")}
-{sec("Что прочищаем", spots(), "Квартиры, частные дома, жилые комплексы и заведения.")}
+{sec("Что прочищаем", spots(), "Квартиры, частные дома, жилые комплексы и заведения.", link=("Все услуги", "/uslugi/"))}
 {wide}
 {sec("Как работаем", steps(), "От звонка до свободного слива.", "sec-d")}
 {sec("Для бизнеса", biz(), "ОСИ, КСК, кафе, рестораны и коммерческие объекты.")}
@@ -256,7 +265,7 @@ def build_services():
         url = f'/uslugi/{s["slug"]}/'
         fq = s["faq"] + FAQ[1:2] + FAQ[5:6]
         body = f"""{ph(s["name"], s["text"], s["photo"], s["name"])}
-{sec("Что делаем", ck(s["points"]))}{sec("Признаки засора", signs(), "", "sec-l")}{sec("Как работаем", steps())}
+{sec("Что делаем", what_we_do(s))}{sec("Признаки засора", signs(), "", "sec-l")}{sec("Как работаем", steps())}
 {sec("Что сказать при звонке", call_info())}{sec("Вопросы", faq_html(fq))}{sec("Другие услуги", svc_list(exclude=s["slug"]))}{band()}"""
         write(url, page(url, f'{s["name"]} — {BRAND}', f'{s["text"]} Тел. {PHONE_LOCAL}.', body, "/uslugi/",
                         [ld_svc(s["name"], s["text"], url), ld_faq(fq)], crumbs=[("/uslugi/", "Услуги"), (url, s["short"])], og_title=s["short"]))
@@ -265,7 +274,7 @@ def build_methods():
     fq = [("Какой способ выбрать?", "Выбирать не нужно: опишите засор, и мастер предложит способ. Пищевые пробки и волосы обычно пробивают тросом" + (", жир и ил на стенках лучше смывать водой под давлением" if HAS_HYDRO else "") + "."),
           ("Можно сочетать способы?", "Да, часто сначала пробивают пробку тросом" + (", потом промывают трубу" if HAS_HYDRO else "") + (" и проверяют камерой" if HAS_VIDEO else "") + ".")]
     body = f"""{ph("Как мы прочищаем канализацию", "Механика, вода под давлением и камера: под каждый засор свой инструмент." if HAS_HYDRO and HAS_VIDEO else "Под каждый засор свой инструмент.", "oborudovanie", "Оборудование для прочистки канализации")}
-{sec("Способы", methods())}{sec("До и после", before_after(), "Сдвиньте ползунок, чтобы сравнить.", "sec-ba")}{sec("Вопросы", faq_html(fq))}{band()}"""
+{sec("Способы", methods(draw=True))}{sec("До и после", before_after(), "Сдвиньте ползунок, чтобы сравнить.", "sec-ba")}{sec("Вопросы", faq_html(fq))}{band()}"""
     write("/kak-prochishchaem/", page("/kak-prochishchaem/", f"Способы прочистки канализации: трос{', гидропромывка' if HAS_HYDRO else ''}{', видеодиагностика' if HAS_VIDEO else ''} — {BRAND}",
                                       f"Как мы прочищаем канализацию {CITY_IN}: механическая прочистка тросом{', гидродинамическая промывка' if HAS_HYDRO else ''}{', видеодиагностика труб' if HAS_VIDEO else ''}. Тел. {PHONE_LOCAL}.", body, "/kak-prochishchaem/", [ld_faq(fq)], crumbs=[("/kak-prochishchaem/", "Как прочищаем")], og_title="Как прочищаем"))
 
