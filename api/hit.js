@@ -27,7 +27,7 @@ function source(ref, q, own) {
   return h;
 }
 const CITY_RU = { Astana: "Астана", "Nur-Sultan": "Астана", Kosshy: "Косшы", Qosshy: "Косшы", Almaty: "Алматы", Karaganda: "Караганда", Qaraghandy: "Караганда", Kokshetau: "Кокшетау", Shymkent: "Шымкент", Pavlodar: "Павлодар", Aktobe: "Актобе" };
-const LABEL = { pv: "Новый посетитель", call: "Нажал «Позвонить»", wa: "Нажал WhatsApp", chat: "Открыл чат с менеджером", app: "Установил приложение" };
+const LABEL = { pv: "Новый посетитель", call: "Нажал «Позвонить»", wa: "Нажал WhatsApp", chat: "Открыл чат с мастером", app: "Установил приложение" };
 
 // примерные координаты города посетителя (от Vercel) — для радара в панели
 function geo(req, k) { const v = parseFloat(req.headers["x-vercel-ip-" + k]); return isFinite(v) ? Math.round(v * 100) / 100 : undefined; }
@@ -55,14 +55,14 @@ module.exports = async (req, res) => {
   let OWN = ""; try { OWN = new URL(req.headers.origin || "").hostname.replace(/^www\./, ""); } catch (e) {}
   const kind = /iPad|Tablet/.test(ua) || (/Android/.test(ua) && !/Mobile/.test(ua)) ? "Планшет" : /Mobi|iPhone|Android/.test(ua) ? "Телефон" : "Компьютер";
   const mdl = D.model(ua, b);
-  const time = new Date().toLocaleString("ru-RU", { timeZone: "Asia/Aqtobe", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
+  const time = new Date().toLocaleString("ru-RU", { timeZone: "Asia/Almaty", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
   // переходы с рекламы: IP для блокировки в Google Ads и счётчик переходов с одного IP за день
   const srcName = source(b.r, q, OWN), isAd = srcName === "Google Реклама";
   const aip = s(String(req.headers["x-forwarded-for"] || req.headers["x-real-ip"] || "").split(",")[0].trim(), 45);
   let adN = 0, banned = false;
   if (aip && KVU && KVT) {
     const day0 = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Almaty" });
-    const rr = await redis(isAd ? [["SISMEMBER", "ban", aip], ["INCR", "adip:" + day0 + ":" + aip], ["EXPIRE", "adip:" + day0 + ":" + aip, 172800]] : [["SISMEMBER", "ban", aip]]);
+    const rr = await redis(isAd ? [["SISMEMBER", "ban", aip], [t === "pv" ? "INCR" : "GET", "adip:" + day0 + ":" + aip], ["EXPIRE", "adip:" + day0 + ":" + aip, 172800]] : [["SISMEMBER", "ban", aip]]);
     if (rr) { banned = +rr[0] === 1; adN = isAd ? +rr[1] || 0 : 0; }
   }
   const lines = [
@@ -82,7 +82,7 @@ module.exports = async (req, res) => {
   ].filter(Boolean);
   const jobs = [];
   if (KVU && KVT) {
-    const day = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Aqtobe" });
+    const day = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Almaty" });
     const src = source(b.r, q, OWN).replace(/^Метка: .*/, "Рекламная метка");
     const ttl = 60 * 60 * 24 * 400, cmds = [["HINCRBY", "d:" + day, t, 1], ["EXPIRE", "d:" + day, ttl]];
     if (t === "pv") {

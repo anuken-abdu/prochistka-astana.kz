@@ -6,7 +6,7 @@ const tries = new Map();
 function eq(a, b) { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); }
 function days(n) {
   const out = [], now = Date.now();
-  for (let i = n - 1; i >= 0; i--) out.push(new Date(now - i * 864e5).toLocaleDateString("sv-SE", { timeZone: "Asia/Aqtobe" }));
+  for (let i = n - 1; i >= 0; i--) out.push(new Date(now - i * 864e5).toLocaleDateString("sv-SE", { timeZone: "Asia/Almaty" }));
   return out;
 }
 module.exports = async (req, res) => {

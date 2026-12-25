@@ -1,25 +1,22 @@
 // Утренняя проверка погоды для службы прочистки канализации (Vercel Cron, около 06:00).
-// В непогоду (гололёд, мороз, снегопад, ветер, ливень, жара) бот пишет, что вызовов будет больше, и советует поднять бюджет рекламы.
+// В сильный мороз, ливень и весеннюю оттепель бот пишет, что вызовов будет больше, и советует поднять бюджет рекламы.
 // Каждый день погода сохраняется, и со временем бот считает по своей статистике, во сколько раз больше обращений в непогоду.
 // Ручная проверка: /api/cron/?key=ПАРОЛЬ_ПАНЕЛИ&force=1 (force — прислать сообщение даже в хорошую погоду).
 const crypto = require("crypto");
 const L = require("./_lib");
 
 const CITY = process.env.WEATHER_CITY || "Астана";
-const LAT = 50.28, LON = 57.17;
+const LAT = 51.13, LON = 71.43;
 const eq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 const deg = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(Math.round(v)) + "°";
 
 function judge(w, i) {
   const d = w.daily, r = [];
-  const tmin = d.temperature_2m_min[i], tmax = d.temperature_2m_max[i], pr = d.precipitation_sum[i] || 0, sn = d.snowfall_sum[i] || 0, gust = d.wind_gusts_10m_max[i] || 0, code = d.weather_code[i];
-  if ([56, 57, 66, 67].includes(code)) r.push("ледяной дождь");
-  else if (tmin < 0 && tmax > 0.5 && pr >= 0.5) r.push(`гололёд: температура около нуля (от ${deg(tmin)} до ${deg(tmax)}) с осадками`);
-  if (tmin <= -25) r.push(`сильный мороз до ${deg(tmin)}, машины плохо заводятся`);
-  if (sn >= 3) r.push(`снегопад до ${Math.round(sn)} см`);
-  if (gust >= 60) r.push(`сильный ветер до ${Math.round(gust)} км/ч` + (sn >= 1 ? ", метель" : ""));
-  if (pr >= 15 && sn < 3) r.push(`ливень до ${Math.round(pr)} мм`);
-  if (tmax >= 38) r.push(`жара до ${deg(tmax)}, машины перегреваются`);
+  const tmin = d.temperature_2m_min[i], tmax = d.temperature_2m_max[i], pr = d.precipitation_sum[i] || 0, sn = d.snowfall_sum[i] || 0;
+  const month = +String(d.time[i]).slice(5, 7);
+  if (tmin <= -25) r.push(`сильный мороз до ${deg(tmin)}: в частных домах может замёрзнуть канализация`);
+  if (pr >= 10 && sn < 3) r.push(`ливень до ${Math.round(pr)} мм: ливнёвка и колодцы могут не справиться`);
+  if (month >= 2 && month <= 4 && tmax >= 3 && tmin > -8) r.push(`оттепель до ${deg(tmax)}: тает снег, топит дворы и ливнёвку`);
   return { bad: r.length > 0, r, tmin, tmax };
 }
 
@@ -31,7 +28,7 @@ module.exports = async (req, res) => {
   if (!okCron && !okKey) { res.status(401).end(); return; }
   let w;
   try {
-    const u = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&timezone=Asia%2FAlmaty&forecast_days=1&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,wind_gusts_10m_max,weather_code`;
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&timezone=Asia%2FAlmaty&forecast_days=1&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum`;
     w = await fetch(u).then((r) => r.json());
     if (!w || !w.daily) throw new Error("no data");
   } catch (e) { res.status(502).json({ error: "weather" }); return; }

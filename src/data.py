@@ -5,7 +5,7 @@
 BRAND = "Прочистка Астана"           # рабочее название, поменять, когда придёт логотип
 SITE = "https://prochistka-astana.kz"
 DOMAIN = "prochistka-astana.kz"
-API = "https://prochistka-astana.vercel.app"
+API = ""   # свой домен: *.vercel.app открывается не у всех в Казахстане
 PHONE = "+7 708 682 58 77"
 PHONE_LOCAL = "8 708 682 58 77"
 TEL = "+77086825877"
