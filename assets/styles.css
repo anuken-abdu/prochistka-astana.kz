@@ -75,37 +75,28 @@ p{margin:0;text-wrap:pretty}
 .fd-h{font-size:var(--t3);line-height:1;margin-bottom:14px}
 
 /* ---------- схема дома ---------- */
-.hsv{width:100%;height:auto;border-radius:var(--r);background:var(--g2)}
-.hsv path,.hsv rect{vector-effect:none}
-.hsv .gr{fill:#0a322b}.hsv .bs{fill:#0d4037}.hsv .rm{fill:var(--g3)}
-.hsv .wl{fill:none;stroke:#cfe9e0;stroke-width:5}.hsv .wl.t{stroke-width:2;stroke:#7fb5a5}
-.hsv .aw{fill:#a9dccd}.hsv .mh{fill:#0d4037;stroke:#7fb5a5;stroke-width:2}
-.hsv .pp,.hsv .pi,.hsv .pf,.hsv .pc{fill:none;stroke-linejoin:round}
-.hsv .pp{stroke:#fff;stroke-width:20}.hsv .pi{stroke:#0b3b33;stroke-width:13}
-.hsv .pf{stroke:#5cc4ab;stroke-width:5;stroke-dasharray:16 14;animation:fl 1.6s linear infinite}
-.hsv .pp.m{stroke-width:42}.hsv .pi.m{stroke-width:34}.hsv .pf.m{stroke-width:9;stroke-dasharray:34 22}
-@keyframes fl{to{stroke-dashoffset:-60}}
-.hsv .m.pf{animation-name:fm}@keyframes fm{to{stroke-dashoffset:-112}}
-.hs .fx{fill:none;stroke:#fff;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
-.hs .fx .d{stroke:#7fd6c2;stroke-width:3}.hs .fx .box{fill:#0b3b33}
-.hs .pc{stroke:var(--y);stroke-width:13;opacity:0}
-.hs .cl{opacity:0;fill:var(--ink);stroke:var(--y);stroke-width:4}
-.hs .ht{fill:transparent}
-[data-fd] .hs{cursor:pointer}
-[data-fd] .hs:hover .fx{stroke:var(--y2)}
-.hs.on .fx{stroke:var(--y);stroke-width:5}
-.hs.on .pc,.hs.on .cl{opacity:1}
-.hs.on .cl path{animation:cl 1.4s ease-in-out infinite;transform:scale(1.25)}
-@keyframes cl{0%,100%{transform:scale(1.2)}50%{transform:scale(1.5)}}
+.h3{position:relative;overflow:hidden;border-radius:var(--r);background:#0b3b33;aspect-ratio:960/690;isolation:isolate}
+.h3-z{position:absolute;inset:0;transform-origin:0 0;transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+.h3 img,.h3 canvas{position:absolute;inset:0;width:100%;height:100%}
+.h3-b{opacity:0;transition:opacity .35s;clip-path:inset(var(--yy) calc(100% - var(--x) - var(--w)) calc(100% - var(--yy) - var(--h)) var(--x))}
+.h3-on .h3-b{opacity:1}
+.h3 .h3-c{left:7.708%;top:13.623%;width:43.542%;height:43.478%;opacity:0;transition:opacity .35s}
+.h3[data-on=prochistka-stoyaka] .h3-b{opacity:0}
+.h3[data-on=prochistka-stoyaka] .h3-c{opacity:1}
+.h3-sw .h3-b{opacity:0;transition-duration:.12s}
+.h3-f{position:absolute;left:var(--x);top:var(--yy);width:var(--w);height:var(--h);border:calc(3px / var(--m,1)) solid var(--y);border-radius:calc(var(--r) / var(--m,1));box-shadow:0 0 0 2400px rgba(5,30,26,.2);opacity:0;transition:left .5s,top .5s,width .5s,height .5s,opacity .3s}
+.h3-on .h3-f{opacity:1}
+.h3-tap{cursor:pointer}
+.h3-all{position:absolute;right:12px;bottom:12px;z-index:3;min-height:44px;padding:0 16px;border-radius:var(--r);background:#fff;color:var(--ink);font-weight:600;font-size:16px}
 .fd-c{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .fd-c a{display:flex;align-items:center;min-height:46px;padding:0 16px;border-radius:var(--r);background:var(--g3);text-decoration:none;font-weight:600;font-size:var(--t5)}
 .fd-c a:hover{background:#1c6d5f}
 .fd-c a[aria-current]{background:var(--y);color:var(--ink)}
-.fd-w{position:relative}
-.fd-b{position:absolute;top:clamp(14px,1.8vw,34px);right:clamp(14px,1.8vw,34px);width:39%}
+.fd-w,.fd-s{position:relative}
+.fd-b{position:absolute;z-index:2;text-shadow:0 1px 12px rgba(5,30,26,.8);top:clamp(14px,1.8vw,34px);right:clamp(14px,1.8vw,34px);width:39%}
 .fd-p{font-size:clamp(16px,1.2vw,21px);line-height:1.4}
 .fd-p p{margin-bottom:10px}
-@media (prefers-reduced-motion:reduce){.hsv .pf,.hs.on .cl path{animation:none}}
+@media (prefers-reduced-motion:reduce){.h3-z,.h3-b,.h3-c,.h3-f{transition:none}}
 
 /* ---------- разделы ---------- */
 .sec{padding:clamp(60px,6.6vw,128px) 0}
@@ -343,9 +334,9 @@ p{margin:0;text-wrap:pretty}
   .hero-in{padding-top:24px;gap:34px}
   .hero-s,.ph .lead{margin-top:18px}.cta-l,.ph .cta{margin-top:24px}
   .cta .btn{flex:1 1 100%}
-  .hero-pic .fd-s{margin:0 calc(-1 * var(--pad))}.hero-pic .hsv{border-radius:0}
+  .hero-pic .fd-s{margin:0 calc(-1 * var(--pad))}.hero-pic .h3{border-radius:0}
   .fd-c a{padding:0 13px}
-  .fd-b{position:static;width:auto;min-height:102px;margin-top:16px}.fd-p{font-size:var(--t5)}
+  .fd-b{position:static;width:auto;min-height:102px;margin-top:16px;text-shadow:none}.fd-p{font-size:var(--t5)}
   .signs,.mt,.biz,.ar,.ci,.ci-c,.sec .ci:has(.ins),.ck,.sl{grid-template-columns:1fr}
   .signs li{padding:20px 0}.sl a{padding:18px 0 22px}.ck li{padding:14px 0}
   .mt{gap:44px}

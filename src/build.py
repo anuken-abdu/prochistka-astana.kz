@@ -159,7 +159,7 @@ def finder():
     first = "zasor-rakoviny"
     chips = "".join(f'<a href="/uslugi/{slug}/" data-s="{slug}"{" aria-current=true" if slug == first else ""}>{t}</a>' for slug, t, _ in SPOTS)
     pan = "".join(f'<div class="fd-p" data-p="{slug}"{"" if slug == first else " hidden"}><p>{SPOT_TEXT[slug]}</p><a class="lnk" href="/uslugi/{slug}/">{t if slug == "kafe-restorany" else SVC[slug]["short"]}{ic("arrow")}</a></div>' for slug, t, _ in SPOTS)
-    return f'''<div class="fd" data-fd><div class="fd-c" role="group" aria-label="Где засор">{chips}</div><div class="fd-w"><div class="fd-s">{art.house(first)}</div><div class="fd-b" aria-live="polite">{pan}</div></div></div>'''
+    return f'''<div class="fd" data-fd><div class="fd-c" role="group" aria-label="Где засор">{chips}</div><div class="fd-w"><div class="fd-s">{art.house(first, "", VER, "(min-width: 1081px) 54vw, (min-width: 768px) 94vw, 170vw", True, True)}<button class="h3-all" type="button" hidden>Весь дом</button></div><div class="fd-b" aria-live="polite">{pan}</div></div></div>'''
 
 def svc_list(exclude=None):
     li = "".join(f'<li><a href="/uslugi/{s["slug"]}/"><b>{s["short"]}</b><span>{s["text"]}</span></a></li>' for s in SERVICES if s["slug"] != exclude)
@@ -218,7 +218,7 @@ def ph(h1, lead, img=None, alt=""):
     pic = ""
     if img == "avtomobil" and not real(img): img = None
     if img and real(img): pic = f'<div class="ph-pic{" ph-v" if img == "oborudovanie" else ""}">{photo(img, alt or h1, "(min-width: 1100px) 44vw, 92vw", "", True)}</div>'
-    elif img in DRAW: pic = f'<div class="ph-pic ph-dr">{art.house(DRAW[img], E(alt or h1))}</div>'
+    elif img in DRAW: pic = f'<div class="ph-pic ph-dr">{art.house(DRAW[img], E(alt or h1), VER, "(min-width: 1081px) 45vw, 94vw")}</div>'
     elif img in METH: pic = f'<div class="ph-pic ph-dr ph-m">{art.method(METH[img])}</div>'
     elif img: pic = f'<div class="ph-pic ph-dr ph-m">{"".join(art.method(m["slug"]) for m in METHODS)}</div>'
     return f'''<section class="ph{" ph-i" if pic else ""}"><div class="wrap ph-in"><div class="ph-t"><!--CRUMBS--><h1>{h1}</h1><p class="lead">{lead}</p>{cta()}</div>{pic}</div></section>'''
@@ -369,7 +369,7 @@ def build_meta():
 
 def build_assets():
     shutil.copytree(ROOT / "assets", DIST / "assets", dirs_exist_ok=True)
-    shutil.copy(ROOT / "src" / "app.js", DIST / "assets" / "app.js")
+    (DIST / "assets" / "app.js").write_text((ROOT / "src" / "app.js").read_text(encoding="utf-8").replace("__AREAS__", json.dumps({k: list(v) for k, v in art.AREAS.items()})), encoding="utf-8")
     for f in ("favicon.ico", "favicon-32.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"):
         if (ROOT / "assets" / f).exists(): shutil.copy(ROOT / "assets" / f, DIST / f)
 

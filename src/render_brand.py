@@ -9,15 +9,22 @@ SITE_CSS = re.sub(r"url\(/(assets/fonts/[^)]+)\)", lambda m: "url(data:font/woff
 MARK = '<circle cx="24" cy="24" r="19" fill="none" stroke="#fff" stroke-width="7"/><path fill="#ffd029" d="M9.6 28Q16.8 24 24 28T38.4 28A15 15 0 0 1 9.6 28Z"/>'
 CSS = """body{width:1200px;height:630px;padding:0;background:var(--g);color:#fff;overflow:hidden;position:relative}
 .l{position:absolute;left:60px;top:52px;display:flex;align-items:center;gap:16px;font:800 42px/1 Xc}.l svg{width:58px;height:58px}
-h1{position:absolute;left:60px;top:158px;width:560px;font-size:%dpx;line-height:.88}
+h1{position:absolute;left:60px;top:158px;width:600px;z-index:2;font-size:%dpx;line-height:.88}
 .t{position:absolute;left:60px;bottom:52px;background:var(--y);color:var(--ink);font:800 62px/1 Xc;padding:14px 24px 16px;border-radius:6px}
-.h{position:absolute;right:0;top:0;width:560px;height:630px;overflow:hidden;background:#0f4a40}.h svg{width:878px;height:630px;border-radius:0;margin-left:-30px}
-.hsv .pf,.hs.on .cl path{animation:none}"""
+.h{position:absolute;right:0;top:0;width:590px;height:630px;overflow:hidden}.h img{position:absolute;left:-34px;top:0;width:878px;max-width:none;height:auto}
+.h::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b3b33 0,rgba(11,59,51,0) 90px)}
+.h .b{clip-path:inset(%s)}"""
+DOM = {n: "data:image/webp;base64," + base64.b64encode((ROOT / f"assets/img/dom/{n}-1500.webp").read_bytes()).decode() for n in ("chisto", "zasor")}
+STOYAK = "data:image/webp;base64," + base64.b64encode((ROOT / "assets/img/dom/stoyak-836.webp").read_bytes()).decode()
 ON = {"uslugi-zasor-unitaza": "zasor-unitaza", "uslugi-zasor-vanny": "zasor-vanny", "uslugi-prochistka-stoyaka": "prochistka-stoyaka", "uslugi-kafe-restorany": "kafe-restorany"}
+def clip(a): x, y, w, h = art.AREAS[a]; return f"{y/6.9:.2f}% {100-(x+w)/9.6:.2f}% {100-(y+h)/6.9:.2f}% {x/9.6:.2f}%"
+def pic(key):
+    if ON.get(key) == "prochistka-stoyaka": return f'<img src="{STOYAK}" style="left:{-34+878*.07708:.0f}px;top:{631*.13623:.0f}px;width:{878*.43542:.0f}px">'
+    return f'<img class="b" src="{DOM["zasor"]}">'
 def html(key, title):
     fs = 104 if len(title) <= 34 else 88
     if max(len(w) for w in title.split()) > 13: fs = min(fs, 80)
-    return f"""<html lang="ru"><head><style>{SITE_CSS}{CSS % fs}</style></head><body><div class="h">{art.house(ON.get(key, "zasor-rakoviny"))}</div>
+    return f"""<html lang="ru"><head><style>{SITE_CSS}{CSS % (fs, clip(ON.get(key, "zasor-rakoviny")))}</style></head><body><div class="h"><img src="{DOM["chisto"]}">{pic(key)}</div>
 <div class="l"><svg viewBox="0 0 48 48">{MARK}</svg>Прочистка Астана</div><h1>{title}</h1><div class="t">8 708 682 58 77</div></body></html>"""
 def icon(size, scale, radius):
     k = size * scale / 48; o = (size - 48 * k) / 2

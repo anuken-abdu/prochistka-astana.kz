@@ -228,16 +228,125 @@
   });
 })();
 
-/* ---------- схема дома: выбор места засора ---------- */
+/* ---------- дом в разрезе: живая вода, засоры, выбор места ---------- */
 (function () {
-  Array.prototype.slice.call(document.querySelectorAll("[data-fd]")).forEach(function (f) {
-    var all = function (q) { return Array.prototype.slice.call(f.querySelectorAll(q)); };
-    function pick(s) {
-      all(".hs").forEach(function (g) { g.classList.toggle("on", g.getAttribute("data-s") === s); });
-      all(".fd-c a").forEach(function (a) { if (a.getAttribute("data-s") === s) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
-      all(".fd-p").forEach(function (p) { p.hidden = p.getAttribute("data-p") !== s; });
+  "use strict";
+  var AREAS = __AREAS__;
+  var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // ломаная со скруглёнными углами → точки через каждый пиксель схемы: [x, y, направление x, направление y]
+  function path(p, r) {
+    var o = [p[0]], i, t;
+    for (i = 1; i < p.length - 1; i++) {
+      var a = p[i - 1], b = p[i], c = p[i + 1], la = Math.hypot(a[0] - b[0], a[1] - b[1]), lc = Math.hypot(c[0] - b[0], c[1] - b[1]), q = Math.min(r, la / 2, lc / 2);
+      var A = [b[0] + (a[0] - b[0]) / la * q, b[1] + (a[1] - b[1]) / la * q], C = [b[0] + (c[0] - b[0]) / lc * q, b[1] + (c[1] - b[1]) / lc * q];
+      for (t = 0; t <= 1.001; t += .125) o.push([(1 - t) * (1 - t) * A[0] + 2 * (1 - t) * t * b[0] + t * t * C[0], (1 - t) * (1 - t) * A[1] + 2 * (1 - t) * t * b[1] + t * t * C[1]]);
     }
-    all(".hs").forEach(function (g) { g.addEventListener("click", function () { pick(g.getAttribute("data-s")); }); });
-    all(".fd-c a").forEach(function (a) { a.addEventListener("click", function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); pick(a.getAttribute("data-s")); }); });
+    o.push(p[p.length - 1]);
+    var d = [];
+    for (i = 1; i < o.length; i++) {
+      var L = Math.hypot(o[i][0] - o[i - 1][0], o[i][1] - o[i - 1][1]), n = Math.max(1, Math.round(L)); if (L < .01) continue;
+      for (t = 0; t < n; t++) d.push([o[i - 1][0] + (o[i][0] - o[i - 1][0]) * t / n, o[i - 1][1] + (o[i][1] - o[i - 1][1]) * t / n, (o[i][0] - o[i - 1][0]) / L, (o[i][1] - o[i - 1][1]) / L]);
+    }
+    return d;
+  }
+  var END = [[290, 552], [560, 552], [560, 626]];
+  // k — чей засор останавливает поток, z — место пробки (от начала пути), n — струй, w — половина просвета
+  var FLOWS = [
+    { k: ["zasor-vanny", "prochistka-stoyaka"], p: [[215, 248], [215, 276], [290, 276]].concat(END), n: 26, w: 7, z: 88 },
+    { k: ["zasor-unitaza", "prochistka-stoyaka"], p: [[340, 232], [340, 276], [290, 276]].concat(END), n: 34, w: 7, z: 92, burst: 1 },
+    { k: ["zasor-rakoviny"], p: [[160, 404], [160, 431], [198, 431], [198, 410], [234, 410], [234, 464], [290, 464]].concat(END), n: 26, w: 5, z: 205 },
+    { k: ["kafe-restorany"], p: [[404, 404], [404, 500]], n: 9, w: 7, z: 88 },
+    { k: ["kafe-restorany"], p: [[424, 532], [424, 552], [560, 552], [560, 626]], n: 14, w: 6, z: 0 },
+    { k: ["livnevka"], p: [[634, 474], [634, 626]], n: 13, w: 7, z: 108 },
+    { k: ["chastnyy-dom"], p: [[800, 452], [800, 524], [730, 524], [730, 626]], n: 20, w: 7, z: 128 }
+  ];
+  FLOWS.forEach(function (f) { f.d = path(f.p, 22); });
+  var TAPS = [[200, 349, 392, 1.5, ["zasor-rakoviny"]], [426, 342, 392, 1.5, ["kafe-restorany"]]];
+
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function start(h) {
+    var cv = h.querySelector("canvas"), c = cv.getContext("2d"), on = h.getAttribute("data-on"), vis = false, raf = 0, last = 0, T = 0, k = 1;
+    h.pick = function (s) { on = s; };
+    if (!c || calm) return;
+    var drops = FLOWS.map(function (f) { var a = []; for (var i = 0; i < f.n; i++) a.push({ s: rnd(0, f.d.length), v: rnd(95, 170), l: rnd(9, 26), q: rnd(-1, 1), w: rnd(.7, 2.1), a: rnd(.18, .75) }); return a; });
+    var river = []; for (var i = 0; i < 46; i++) river.push({ x: rnd(0, 960), y: Math.pow(Math.random(), 1.4) * 14, v: rnd(38, 74), l: rnd(14, 60), a: rnd(.12, .5), w: rnd(.7, 1.8) });
+    var rain = []; for (i = 0; i < 80; i++) rain.push({ x: rnd(505, 980), y: rnd(-20, 440), v: rnd(420, 620), l: rnd(9, 20), a: rnd(.12, .42) });
+    var rings = []; for (i = 0; i < 7; i++) rings.push({ t: rnd(0, 1), x: 0, y: 0 });
+    var sh = []; for (i = 0; i < 26; i++) sh.push({ x: rnd(-11, 11), s: Math.random(), v: rnd(.9, 1.4) });
+    function size() { var r = h.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2); cv.width = Math.round(r.width * d); cv.height = Math.round(r.width * d * 690 / 960); k = cv.width / 960; }
+    // точка потока: в стояке вода идёт по стенкам, в горизонтальной трубе — по низу
+    function at(f, s, q) { var p = f.d[Math.max(0, Math.min(f.d.length - 1, s | 0))], ax = Math.abs(p[2]), ay = Math.abs(p[3]); return [p[0] + q * f.w * ay, p[1] + (f.w * .45 + (q + 1) * f.w * .27) * ax]; }
+    function line(a, b, m, w, col) { c.beginPath(); c.moveTo(a[0], a[1]); if (m) c.quadraticCurveTo(m[0], m[1], b[0], b[1]); else c.lineTo(b[0], b[1]); c.lineWidth = w; c.strokeStyle = col; c.stroke(); }
+    function draw(dt) {
+      T += dt; c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, 960, 690); c.lineCap = "round"; c.lineJoin = "round";
+      FLOWS.forEach(function (f, i) {
+        var stop = f.k.indexOf(on) > -1, D = f.d, n = D.length, e = 1, j;
+        if (f.burst) { var u = T % 6.5; e = u < 2.6 ? Math.sin(u / 2.6 * Math.PI) : .06; }
+        if (stop) {   // пробка: дальше просачиваются только капли
+          if (on === "prochistka-stoyaka") { if (i) return; }
+          var from = on === "prochistka-stoyaka" ? 224 : f.z, g = (T * .42 + i * .3) % 1, s = from + (n - from) * g * g;
+          if (from < n) { var a0 = at(f, s, -.2), b0 = at(f, s - 7, -.2); line(b0, a0, null, 2.6, "rgba(205,190,140," + (.9 * (1 - g * .5)) + ")"); }
+          return;
+        }
+        c.beginPath(); for (j = 0; j < n; j += 4) { var p = at(f, j, -.15 + .22 * Math.sin(j * .09 - T * 7)); j ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); }
+        c.lineWidth = f.w * 1.15; c.strokeStyle = "rgba(150,214,232," + (.2 * e) + ")"; c.stroke();
+        c.lineWidth = f.w * .5; c.strokeStyle = "rgba(214,241,248," + (.16 * e) + ")"; c.stroke();
+        drops[i].forEach(function (o) {
+          var p = D[Math.min(n - 1, o.s | 0)]; o.s += o.v * (1 + 1.3 * Math.max(0, p[3])) * dt; if (o.s - o.l > n) { o.s = 0; o.q = rnd(-1, 1); }
+          var tail = Math.max(0, o.s - o.l), head = Math.min(n - 1, o.s); if (head - tail < 2) return;
+          line(at(f, tail, o.q), at(f, head, o.q), at(f, (tail + head) / 2, o.q), o.w, "rgba(240,251,255," + (o.a * e) + ")");
+        });
+      });
+      // струи из кранов
+      TAPS.forEach(function (t) {
+        if (t[4].indexOf(on) > -1) { var g = (T * .7) % 1; line([t[0], t[1] + (t[2] - t[1]) * g * g], [t[0], t[1] + 4 + (t[2] - t[1] - 4) * g * g], null, 2, "rgba(225,244,250,.8)"); return; }
+        c.beginPath(); for (var y = t[1]; y <= t[2]; y += 4) c.lineTo(t[0] + Math.sin(y * .35 - T * 22) * .5, y);
+        c.lineWidth = t[3] * 2.3; c.strokeStyle = "rgba(176,224,238,.55)"; c.stroke(); c.lineWidth = t[3] * .8; c.strokeStyle = "rgba(255,255,255,.8)"; c.stroke();
+      });
+      if (on !== "zasor-vanny" && on !== "prochistka-stoyaka") sh.forEach(function (o) { o.s += o.v * dt; if (o.s > 1) { o.s = 0; o.x = rnd(-11, 11); } var y = 124 + 108 * o.s; line([152 + o.x * (1 + o.s * .5), y], [152 + o.x * (1 + o.s * .5), y + 7], null, .9, "rgba(222,243,250,.75)"); });
+      // главный коллектор
+      c.save(); c.beginPath(); c.rect(0, 641, 960, 20); c.clip();
+      river.forEach(function (o) { o.x += o.v * dt; if (o.x - o.l > 960) { o.x = -5; } var y = 645 + o.y + Math.sin(o.x * .03 + o.y) * .9; line([o.x - o.l, y], [o.x, y], null, o.w, "rgba(240,252,255," + o.a + ")"); });
+      c.beginPath(); for (var x = 0; x <= 960; x += 8) c.lineTo(x, 643 + Math.sin(x * .05 - T * 3) * .9 + Math.sin(x * .021 - T * 1.7) * .8); c.lineWidth = 1.6; c.strokeStyle = "rgba(255,255,255,.75)"; c.stroke();
+      c.restore();
+      // дождь — когда выбрана ливнёвка
+      if (on === "livnevka") {
+        rain.forEach(function (o) { o.y += o.v * dt; o.x -= o.v * dt * .12; if (o.y > 440) { o.y = rnd(-40, 0); o.x = rnd(512, 1010); } if (o.x > 516) line([o.x, o.y], [o.x - o.l * .12, o.y + o.l], null, 1.1, "rgba(214,236,242," + o.a + ")"); });
+        rings.forEach(function (o) { o.t += dt * 1.5; if (o.t > 1) { o.t = 0; o.x = 634 + rnd(-44, 44); o.y = 433 + rnd(-7, 7); } if (!o.x) return; c.beginPath(); c.ellipse(o.x, o.y, 2 + 11 * o.t, .8 + 3 * o.t, 0, 0, 6.3); c.lineWidth = 1; c.strokeStyle = "rgba(235,248,250," + (.6 * (1 - o.t)) + ")"; c.stroke(); });
+      }
+    }
+    function loop(t) { raf = 0; if (!vis || document.hidden) return; var dt = Math.max(0, Math.min(.05, (t - last) / 1000 || 0)); last = t; draw(dt); raf = requestAnimationFrame(loop); }
+    function go() { if (!raf && vis && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+    size(); if (window.ResizeObserver) new ResizeObserver(size).observe(h); else window.addEventListener("resize", size);
+    if (window.IntersectionObserver) new IntersectionObserver(function (e) { vis = e[e.length - 1].isIntersecting; go(); }).observe(h); else { vis = true; go(); }
+    document.addEventListener("visibilitychange", go);
+  }
+  var each = function (q, fn, c) { Array.prototype.forEach.call((c || document).querySelectorAll(q), fn); };
+  each("[data-h3]", start);
+
+  each("[data-fd]", function (f) {
+    var h = f.querySelector("[data-h3]"), z = h.querySelector(".h3-z"), all = f.querySelector(".h3-all"), tm = 0;
+    function zoom(s) {   // на телефоне выбранное место приближается
+      var a = s && window.innerWidth < 768 && AREAS[s];
+      if (!a) { z.style.transform = ""; h.style.setProperty("--m", 1); all.hidden = true; return; }
+      var m = Math.min(2.3, .92 * Math.min(960 / a[2], 690 / a[3])), x = Math.max(1 - m, Math.min(0, .5 - (a[0] + a[2] / 2) / 960 * m)), y = Math.max(1 - m, Math.min(0, .5 - (a[1] + a[3] / 2) / 690 * m));
+      z.style.transform = "translate(" + x * 100 + "%," + y * 100 + "%) scale(" + m + ")"; h.style.setProperty("--m", m); all.hidden = false;
+    }
+    function pick(s) {
+      if (h.getAttribute("data-on") !== s) {
+        h.setAttribute("data-on", s); h.classList.add("h3-sw"); clearTimeout(tm);
+        tm = setTimeout(function () { var a = AREAS[s]; h.style.setProperty("--x", a[0] / 9.6 + "%"); h.style.setProperty("--yy", a[1] / 6.9 + "%"); h.style.setProperty("--w", a[2] / 9.6 + "%"); h.style.setProperty("--h", a[3] / 6.9 + "%"); h.classList.remove("h3-sw"); h.classList.add("h3-on"); if (h.pick) h.pick(s); }, 140);
+      }
+      each(".fd-c a", function (a) { if (a.getAttribute("data-s") === s) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }, f);
+      each(".fd-p", function (p) { p.hidden = p.getAttribute("data-p") !== s; }, f);
+      zoom(s);
+    }
+    h.addEventListener("click", function (e) {
+      var r = z.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 960, y = (e.clientY - r.top) / r.height * 690, hit = x > 272 && x < 308 && y < 560 ? "prochistka-stoyaka" : "";
+      if (!hit) Object.keys(AREAS).forEach(function (s) { var a = AREAS[s]; if (s !== "prochistka-stoyaka" && x >= a[0] && x <= a[0] + a[2] && y >= a[1] && y <= a[1] + a[3]) hit = s; });
+      if (hit) pick(hit);
+    });
+    all.addEventListener("click", function () { zoom(""); });
+    each(".fd-c a", function (a) { a.addEventListener("click", function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); pick(a.getAttribute("data-s")); }); }, f);
   });
 })();
